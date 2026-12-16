@@ -101,9 +101,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             borderColor: 'var(--border-strong)'
           }}
         >
-          <div style={{ fontWeight: 600, fontSize: '1.02rem' }}>Meenakshi Sundaram</div>
+          <div style={{ fontWeight: 600, fontSize: '1.02rem' }}>John Doe</div>
           <div style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', marginTop: '0.2rem' }}>
-            64 yrs • Female • Lumbar canal stenosis — Interferential therapy &amp; core bracing
+            42 yrs • Male • Low back pain — Physiotherapy &amp; core exercises
           </div>
         </div>
 
