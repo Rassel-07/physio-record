@@ -68,6 +68,7 @@ export const App: React.FC = () => {
 
   const [fontScale, setFontScale] = useState(1.0);
   const [themeMode, setThemeMode] = useState<ThemeMode>('system');
+  const [autoTriggerBiometric, setAutoTriggerBiometric] = useState(true);
   const [biometricAvailability, setBiometricAvailability] = useState<BiometricAvailability>({
     supported: false,
     label: 'Biometrics'
@@ -257,11 +258,11 @@ export const App: React.FC = () => {
     return true;
   };
 
-  const handleUnlockBiometric = async () => {
+  const handleUnlockBiometric = async (signal?: AbortSignal) => {
     if (!authMeta?.biometric) {
       throw new Error('Biometrics not configured yet');
     }
-    const unlockedDek = await unlockWithBiometrics(authMeta.biometric, loadBiometricDeviceKey);
+    const unlockedDek = await unlockWithBiometrics(authMeta.biometric, loadBiometricDeviceKey, signal);
     await openVaultWithDek(unlockedDek);
   };
 
@@ -492,6 +493,7 @@ export const App: React.FC = () => {
         clinicNamePreview={authMeta?.clinicNamePreview ?? DEFAULT_CLINIC_PROFILE.clinicName}
         biometricAvailability={biometricAvailability}
         biometricEnrolled={Boolean(authMeta?.biometric)}
+        autoTriggerBiometric={autoTriggerBiometric}
         onSetupVault={handleSetupVault}
         onUnlockPin={handleUnlockPin}
         onUnlockBiometric={handleUnlockBiometric}
@@ -543,6 +545,7 @@ export const App: React.FC = () => {
               type="button"
               className="btn"
               onClick={() => {
+                setAutoTriggerBiometric(false);
                 setDek(null);
                 setSelectedPatientId(null);
               }}

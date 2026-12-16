@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Delete, Fingerprint, Lock, ShieldCheck } from 'lucide-react';
 import type { BiometricAvailability } from '../crypto/biometricAuth';
 import { DEFAULT_CLINIC_PROFILE } from '../types';
@@ -10,6 +10,7 @@ interface LockScreenProps {
   clinicNamePreview: string;
   biometricAvailability: BiometricAvailability;
   biometricEnrolled: boolean;
+  autoTriggerBiometric: boolean;
   onSetupVault: (args: {
     doctorName: string;
     clinicName: string;
@@ -17,8 +18,10 @@ interface LockScreenProps {
     enableBiometric: boolean;
   }) => Promise<void>;
   onUnlockPin: (pin: string) => Promise<boolean>;
-  onUnlockBiometric: () => Promise<void>;
+  onUnlockBiometric: (signal?: AbortSignal) => Promise<void>;
 }
+
+const MAX_BIOMETRIC_AUTO_ATTEMPTS = 2;
 
 export const LockScreen: React.FC<LockScreenProps> = ({
   isSetupMode,
@@ -26,6 +29,7 @@ export const LockScreen: React.FC<LockScreenProps> = ({
   clinicNamePreview,
   biometricAvailability,
   biometricEnrolled,
+  autoTriggerBiometric,
   onSetupVault,
   onUnlockPin,
   onUnlockBiometric
@@ -37,6 +41,59 @@ export const LockScreen: React.FC<LockScreenProps> = ({
   const [enableBiometric, setEnableBiometric] = useState(biometricAvailability.supported);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [bioAttemptCount, setBioAttemptCount] = useState(0);
+  const [bioStatusMsg, setBioStatusMsg] = useState<string | null>(null);
+  const pinInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (isSetupMode || !biometricEnrolled || !biometricAvailability.supported || !autoTriggerBiometric) {
+      return;
+    }
+
+    let cancelled = false;
+    const controller = new AbortController();
+
+    const runAutoBiometrics = async () => {
+      for (let attempt = 1; attempt <= MAX_BIOMETRIC_AUTO_ATTEMPTS; attempt++) {
+        if (cancelled) return;
+        setBusy(true);
+        setBioAttemptCount(attempt);
+        setBioStatusMsg(
+          attempt === 1
+            ? `Waiting for ${biometricAvailability.label}...`
+            : `${biometricAvailability.label} failed. Retrying (attempt 2 of 2)...`
+        );
+        try {
+          await onUnlockBiometric(controller.signal);
+          return;
+        } catch (err) {
+          if (cancelled || (err instanceof DOMException && err.name === 'AbortError')) {
+            return;
+          }
+          if (attempt < MAX_BIOMETRIC_AUTO_ATTEMPTS) {
+            await new Promise((r) => setTimeout(r, 250));
+          } else {
+            setBioStatusMsg(null);
+            setError(
+              `${biometricAvailability.label} failed ${MAX_BIOMETRIC_AUTO_ATTEMPTS} times. Please enter your PIN.`
+            );
+            setTimeout(() => pinInputRef.current?.focus(), 50);
+          }
+        } finally {
+          if (!cancelled) setBusy(false);
+        }
+      }
+    };
+
+    void runAutoBiometrics();
+
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+    // Trigger automatic biometric check once upon opening the LockScreen
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isSetupMode, biometricEnrolled, biometricAvailability.supported, autoTriggerBiometric]);
 
   const handleDigit = (digit: string) => {
     setError(null);
@@ -99,10 +156,21 @@ export const LockScreen: React.FC<LockScreenProps> = ({
   const handleBiometricClick = async () => {
     setBusy(true);
     setError(null);
+    const nextAttempt = bioAttemptCount + 1;
+    setBioAttemptCount(nextAttempt);
+    setBioStatusMsg(`Waiting for ${biometricAvailability.label}...`);
     try {
       await onUnlockBiometric();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Biometric check was not completed. Use PIN.');
+    } catch {
+      setBioStatusMsg(null);
+      if (nextAttempt >= MAX_BIOMETRIC_AUTO_ATTEMPTS) {
+        setError(
+          `${biometricAvailability.label} failed ${nextAttempt} times. Please enter your PIN.`
+        );
+        setTimeout(() => pinInputRef.current?.focus(), 50);
+      } else {
+        setError(`${biometricAvailability.label} failed. Try again or enter your PIN.`);
+      }
     } finally {
       setBusy(false);
     }
@@ -244,6 +312,7 @@ export const LockScreen: React.FC<LockScreenProps> = ({
             Vault PIN
           </label>
           <input
+            ref={pinInputRef}
             id="unlock-pin-input"
             className="input-control tabular"
             style={{ textAlign: 'center', letterSpacing: '0.2em' }}
@@ -265,6 +334,22 @@ export const LockScreen: React.FC<LockScreenProps> = ({
             aria-label="Vault PIN"
           />
         </div>
+
+        {bioStatusMsg && (
+          <p
+            style={{
+              textAlign: 'center',
+              fontSize: '0.85rem',
+              color: 'var(--primary)',
+              fontWeight: 500,
+              margin: '0.25rem 0'
+            }}
+            role="status"
+            data-testid="biometric-status-msg"
+          >
+            {bioStatusMsg}
+          </p>
+        )}
 
         {error && <p className="error-text" style={{ textAlign: 'center' }} role="alert">{error}</p>}
 

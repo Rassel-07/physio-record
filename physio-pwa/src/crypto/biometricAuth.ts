@@ -290,7 +290,8 @@ async function verifyAssertionSignature(
 
 export async function unlockWithBiometrics(
   config: BiometricConfig,
-  loadDeviceKey: () => Promise<CryptoKey | null>
+  loadDeviceKey: () => Promise<CryptoKey | null>,
+  signal?: AbortSignal
 ): Promise<CryptoKey> {
   const challenge = randomBytes(32);
   const rpId = window.location.hostname || 'localhost';
@@ -322,7 +323,8 @@ export async function unlockWithBiometrics(
   };
 
   const credential = (await navigator.credentials.get({
-    publicKey: getOptions
+    publicKey: getOptions,
+    signal
   })) as PublicKeyCredential | null;
 
   if (!credential) {

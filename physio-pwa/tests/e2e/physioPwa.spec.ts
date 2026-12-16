@@ -21,10 +21,11 @@ test.describe('PhysioRecord PWA — Android Chrome & iOS Safari E2E', () => {
 
     // On Android Chrome, enable a virtual hardware platform authenticator (Fingerprint / PRF)
     let cdpSession: CDPSession | null = null;
+    let virtualAuthId = '';
     if (browserName === 'chromium') {
       cdpSession = await page.context().newCDPSession(page);
       await cdpSession.send('WebAuthn.enable');
-      await cdpSession.send('WebAuthn.addVirtualAuthenticator', {
+      const authRes = await cdpSession.send('WebAuthn.addVirtualAuthenticator', {
         options: {
           protocol: 'ctap2',
           transport: 'internal',
@@ -34,6 +35,7 @@ test.describe('PhysioRecord PWA — Android Chrome & iOS Safari E2E', () => {
           hasPrf: true
         }
       });
+      virtualAuthId = authRes.authenticatorId;
     }
 
     await page.goto('/');
@@ -198,14 +200,43 @@ test.describe('PhysioRecord PWA — Android Chrome & iOS Safari E2E', () => {
     }));
     expect(overflowCheck.scrollWidth).toBeLessThanOrEqual(overflowCheck.clientWidth + 2);
 
-    // 10. Reload page offline/fresh -> PIN persists encrypted data in IndexedDB
-    await page.reload();
-    await page.waitForSelector('text=Enter PIN to unlock');
-    for (const digit of ['2', '5', '8', '0']) {
-      await page.locator(`.keypad-grid button:has-text("${digit}")`).click();
+    // 10. Reload page offline/fresh -> auto-biometric unlock on entry AND 2-failure PIN fallback
+    if (browserName === 'chromium' && cdpSession) {
+      // Case A: Automatic biometric unlock on app entry without tapping any button
+      await page.reload();
+      await expect(page.locator('text=Subramanian Venkataramanacharlu')).toBeVisible();
+
+      // Case B: Simulate biometric verification failing -> auto-retries twice then asks for PIN
+      await cdpSession.send('WebAuthn.setUserVerified', {
+        authenticatorId: virtualAuthId,
+        isUserVerified: false
+      });
+      await cdpSession.send('WebAuthn.setAutomaticPresenceSimulation', {
+        authenticatorId: virtualAuthId,
+        enabled: false
+      });
+      // Replace navigator.credentials.get briefly via initScript? Wait: simplest in CDP: keep presence enabled so
+      // get() runs immediately and fails UV check cleanly (verifyAssertionSignature rejects UV=0!), twice automatically!
+      await cdpSession.send('WebAuthn.setAutomaticPresenceSimulation', {
+        authenticatorId: virtualAuthId,
+        enabled: true
+      });
+      await page.reload();
+      await expect(page.locator('text=failed 2 times. Please enter your PIN.')).toBeVisible();
+      for (const digit of ['2', '5', '8', '0']) {
+        await page.locator(`.keypad-grid button:has-text("${digit}")`).click();
+      }
+      await page.click('button:has-text("Unlock with PIN")');
+      await expect(page.locator('text=Subramanian Venkataramanacharlu')).toBeVisible();
+    } else {
+      await page.reload();
+      await page.waitForSelector('text=Enter PIN to unlock');
+      for (const digit of ['2', '5', '8', '0']) {
+        await page.locator(`.keypad-grid button:has-text("${digit}")`).click();
+      }
+      await page.click('button:has-text("Unlock with PIN")');
+      await expect(page.locator('text=Subramanian Venkataramanacharlu')).toBeVisible();
     }
-    await page.click('button:has-text("Unlock with PIN")');
-    await expect(page.locator('text=Subramanian Venkataramanacharlu')).toBeVisible();
 
     if (cdpSession) await cdpSession.detach();
     expect(consoleErrors).toEqual([]);

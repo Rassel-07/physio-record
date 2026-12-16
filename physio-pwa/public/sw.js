@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'physio-record-v4';
+const CACHE_VERSION = 'physio-record-v5';
 const CORE_SHELL = [
   './',
   './index.html',
