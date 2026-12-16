@@ -30,7 +30,7 @@ export const LockScreen: React.FC<LockScreenProps> = ({
   onUnlockPin,
   onUnlockBiometric
 }) => {
-  const [doctorName, setDoctorName] = useState(doctorNamePreview || 'Dr. Physiotherapist');
+  const [doctorName, setDoctorName] = useState(doctorNamePreview || 'Anwar Sadat');
   const [clinicName, setClinicName] = useState(clinicNamePreview || DEFAULT_CLINIC_PROFILE.clinicName);
   const [pin, setPin] = useState('');
   const [confirmPin, setConfirmPin] = useState('');
@@ -131,7 +131,7 @@ export const LockScreen: React.FC<LockScreenProps> = ({
               className="input-control"
               value={doctorName}
               onChange={(e) => setDoctorName(e.target.value)}
-              placeholder="e.g. Dr. Meera Nair"
+              placeholder="e.g. Anwar Sadat"
               required
             />
           </div>

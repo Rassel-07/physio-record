@@ -40,7 +40,7 @@ test.describe('PhysioRecord PWA — Android Chrome & iOS Safari E2E', () => {
     await page.waitForSelector('h1:has-text("PhysioRecord Setup")');
 
     // 1. Setup encrypted vault with PIN (and virtual Biometrics on Android Chrome)
-    await page.fill('#setup-doctor', 'Dr. Meera Nair');
+    await expect(page.locator('#setup-doctor')).toHaveValue('Anwar Sadat');
     await page.fill('#setup-pin', '2580');
     await page.fill('#setup-confirm-pin', '2580');
     await page.click('button[type="submit"]');

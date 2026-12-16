@@ -24,7 +24,7 @@ export interface ClinicProfile {
 }
 
 export const DEFAULT_CLINIC_PROFILE: ClinicProfile = {
-  doctorName: 'Dr. Physiotherapist',
+  doctorName: 'Anwar Sadat',
   clinicName: 'Thrissur Rehabilitation Centre',
   clinicSubtitle: 'Clinic For Advanced Physiotherapy & Occupational Therapy',
   clinicAddress1: '12/344-5A, PAYYAPPILLY BUILDING, MUSEUM ROAD',
