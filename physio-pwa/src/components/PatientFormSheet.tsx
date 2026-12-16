@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { X } from 'lucide-react';
-import { COMMON_CONDITIONS, COMMON_TREATMENTS } from '../data/physioTerms';
 import type { PatientRecord, PatientSex } from '../types';
 
 interface PatientFormSheetProps {
@@ -8,13 +7,11 @@ interface PatientFormSheetProps {
   onCancel: () => void;
   onSave: (data: {
     id?: string;
-    patientNo: string;
     fullName: string;
     age: number;
     sex: PatientSex;
     condition: string;
     treatment: string;
-    refDoctor: string;
   }) => Promise<void>;
 }
 
@@ -26,26 +23,10 @@ export const PatientFormSheet: React.FC<PatientFormSheetProps> = ({
   const [fullName, setFullName] = useState(initialPatient?.fullName ?? '');
   const [ageText, setAgeText] = useState(initialPatient ? String(initialPatient.age) : '');
   const [sex, setSex] = useState<PatientSex>(initialPatient?.sex ?? 'Male');
-  const [patientNo, setPatientNo] = useState(initialPatient?.patientNo ?? '');
-  const [refDoctor, setRefDoctor] = useState(initialPatient?.refDoctor ?? '');
   const [condition, setCondition] = useState(initialPatient?.condition ?? '');
   const [treatment, setTreatment] = useState(initialPatient?.treatment ?? '');
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-
-  const filteredConditions = COMMON_CONDITIONS.filter(
-    (t) =>
-      !condition.trim() ||
-      (t.toLowerCase().includes(condition.trim().toLowerCase()) &&
-        t.toLowerCase() !== condition.trim().toLowerCase())
-  ).slice(0, 5);
-
-  const filteredTreatments = COMMON_TREATMENTS.filter(
-    (t) =>
-      !treatment.trim() ||
-      (t.toLowerCase().includes(treatment.trim().toLowerCase()) &&
-        t.toLowerCase() !== treatment.trim().toLowerCase())
-  ).slice(0, 5);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -74,13 +55,11 @@ export const PatientFormSheet: React.FC<PatientFormSheetProps> = ({
     try {
       await onSave({
         id: initialPatient?.id,
-        patientNo,
         fullName: fullName.trim(),
         age: parsedAge,
         sex,
         condition: condition.trim(),
-        treatment: treatment.trim(),
-        refDoctor: refDoctor.trim()
+        treatment: treatment.trim()
       });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to save patient record');
@@ -157,40 +136,6 @@ export const PatientFormSheet: React.FC<PatientFormSheetProps> = ({
             </div>
           </div>
 
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 10rem), 1fr))',
-              gap: '0.75rem'
-            }}
-          >
-            <div className="form-group">
-              <label className="input-label" htmlFor="p-no">
-                Patient No. (optional)
-              </label>
-              <input
-                id="p-no"
-                className="input-control tabular"
-                value={patientNo}
-                onChange={(e) => setPatientNo(e.target.value)}
-                placeholder="Auto-generated"
-              />
-            </div>
-
-            <div className="form-group">
-              <label className="input-label" htmlFor="p-ref">
-                Ref. Doctor (optional)
-              </label>
-              <input
-                id="p-ref"
-                className="input-control"
-                value={refDoctor}
-                onChange={(e) => setRefDoctor(e.target.value)}
-                placeholder="Dr. Menon (Ortho)"
-              />
-            </div>
-          </div>
-
           <div className="form-group">
             <label className="input-label" htmlFor="p-condition">
               Condition / Chief Complaint *
@@ -200,23 +145,9 @@ export const PatientFormSheet: React.FC<PatientFormSheetProps> = ({
               className="textarea-control"
               value={condition}
               onChange={(e) => setCondition(e.target.value)}
-              placeholder="Describe diagnosis or presenting complaint..."
+              placeholder="Enter diagnosis or presenting complaint..."
               required
             />
-            {filteredConditions.length > 0 && (
-              <div className="suggestion-wrap" aria-label="Condition suggestions">
-                {filteredConditions.map((term) => (
-                  <button
-                    key={term}
-                    type="button"
-                    className="suggestion-chip"
-                    onClick={() => setCondition(term)}
-                  >
-                    {term}
-                  </button>
-                ))}
-              </div>
-            )}
           </div>
 
           <div className="form-group">
@@ -228,23 +159,9 @@ export const PatientFormSheet: React.FC<PatientFormSheetProps> = ({
               className="textarea-control"
               value={treatment}
               onChange={(e) => setTreatment(e.target.value)}
-              placeholder="Modalities, exercises, session frequency..."
+              placeholder="Enter modalities, exercises, session plan..."
               required
             />
-            {filteredTreatments.length > 0 && (
-              <div className="suggestion-wrap" aria-label="Treatment suggestions">
-                {filteredTreatments.map((term) => (
-                  <button
-                    key={term}
-                    type="button"
-                    className="suggestion-chip"
-                    onClick={() => setTreatment(term)}
-                  >
-                    {term}
-                  </button>
-                ))}
-              </div>
-            )}
           </div>
 
           {error && <p className="error-text" role="alert">{error}</p>}

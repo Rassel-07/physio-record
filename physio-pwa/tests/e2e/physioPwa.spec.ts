@@ -66,15 +66,18 @@ test.describe('PhysioRecord PWA — Android Chrome & iOS Safari E2E', () => {
     }
     await expect(page.locator('[data-testid="add-patient-btn"]')).toBeVisible();
 
-    // 3. Add a long-name patient (also verifying Sex = Other + suggestions)
+    // 3. Verify only required fields exist (no suggestions or optional fields) & add long-name patient
     await page.click('[data-testid="add-patient-btn"]');
+    await expect(page.locator('.suggestion-chip')).toHaveCount(0);
+    await expect(page.locator('#p-no')).toHaveCount(0);
+    await expect(page.locator('#p-ref')).toHaveCount(0);
+
     await page.fill(
       '#p-fullname',
       'Subramanian Venkataramanacharlu Thiruvananthapuram Senior Citizen Record'
     );
     await page.fill('#p-age', '68');
     await page.selectOption('#p-sex', 'Other');
-    await page.fill('#p-ref', 'Dr. Parameswaran Nambiar, MS (Ortho)');
     await page.fill(
       '#p-condition',
       'Bilateral adhesive capsulitis with secondary cervical myofascial pain syndrome and limited glenohumeral abduction (85 deg) for 4 months.'
@@ -156,6 +159,7 @@ test.describe('PhysioRecord PWA — Android Chrome & iOS Safari E2E', () => {
     await expect(page.locator('[data-testid="clinical-record-sheet"]')).toHaveCount(0);
 
     await page.click('[data-testid="bill-add-item"]');
+    await page.fill('#bill-ref-doctor', 'Dr. Parameswaran Nambiar, MS (Ortho)');
     const partInputs = page.locator('[data-testid="billing-invoice-sheet"] input[id^="part-"]');
     await partInputs.nth(1).fill('Interferential Therapy (IFT) + Moist Heat Pack 15 mins x 6 sessions');
     const sessInputs = page.locator('[data-testid="billing-invoice-sheet"] input[id^="sess-"]');

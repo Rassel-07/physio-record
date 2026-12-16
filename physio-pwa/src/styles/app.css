@@ -560,30 +560,6 @@ textarea:focus-visible {
   resize: vertical;
 }
 
-.suggestion-wrap {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin-top: 0.45rem;
-}
-
-.suggestion-chip {
-  min-height: 36px;
-  padding: 0.3rem 0.65rem;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--surface-subtle);
-  color: var(--text-secondary);
-  font-size: 0.78rem;
-  text-align: left;
-  max-width: 100%;
-}
-
-.suggestion-chip:hover {
-  border-color: var(--primary);
-  color: var(--primary);
-}
-
 /* ==================== Modal / Sheet ==================== */
 .modal-backdrop {
   position: fixed;

@@ -267,13 +267,11 @@ export const App: React.FC = () => {
 
   const handleSavePatient = async (formData: {
     id?: string;
-    patientNo: string;
     fullName: string;
     age: number;
     sex: PatientSex;
     condition: string;
     treatment: string;
-    refDoctor: string;
   }) => {
     if (!dek) return;
     const now = Date.now();
@@ -286,26 +284,22 @@ export const App: React.FC = () => {
         p.id === formData.id
           ? {
               ...p,
-              patientNo: formData.patientNo.trim() || p.patientNo,
               fullName: formData.fullName,
               age: formData.age,
               sex: formData.sex,
               condition: formData.condition,
               treatment: formData.treatment,
-              refDoctor: formData.refDoctor,
               updatedAtEpochMs: now
             }
           : p
       );
     } else {
       const created = buildEmptyPatient({
-        patientNo: formData.patientNo,
         fullName: formData.fullName,
         age: formData.age,
         sex: formData.sex,
         condition: formData.condition,
-        treatment: formData.treatment,
-        refDoctor: formData.refDoctor
+        treatment: formData.treatment
       });
       targetId = created.id;
       nextPatients = [created, ...patients];

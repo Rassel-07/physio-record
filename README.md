@@ -15,7 +15,7 @@
 
 - **100% On-Device Encrypted Vault:** Zero cloud database. Patient records and clinic details are encrypted client-side with Web Crypto API (`PBKDF2-HMAC-SHA256` 120,000 iterations + `AES-256-GCM`).
 - **Biometric & PIN Unlock:** Supports **Face ID / Touch ID** (iOS Safari) and **Fingerprint / Biometrics** (Android Chrome) via WebAuthn, with PIN keypad fallback.
-- **Contacts-Style Patient Directory:** A–Z grouped directory, live case-insensitive search, `Male`/`Female`/`Other` sex options, and physiotherapy condition/treatment autocomplete suggestions.
+- **Contacts-Style Patient Directory:** A–Z grouped directory, live case-insensitive search, `Male`/`Female`/`Other` sex options, and streamlined required-fields patient entry (Full Name, Age, Sex, Condition, Treatment Plan).
 - **Two Separate Printable Document Flows:**
   1. **Print Clinical Record PDF:** 2+ page A4 **Thrissur Rehabilitation Centre** assessment form with automatic line wrapping and continuation pages.
   2. **Print Billing Invoice PDF:** Clinic receipt with editable line items (`Sl. No. | Particulars | Session | Amount`), automatic Indian Rupee totals (`Rupees ... Only`), multi-page overflow support, Print, Download, and Share actions.
