@@ -155,7 +155,7 @@ export function buildEmptyPatient(
   const id = crypto.randomUUID ? crypto.randomUUID() : `${now}-${Math.random().toString(16).slice(2, 10)}`;
   return {
     id,
-    patientNo: overrides.patientNo?.trim() || `PAT-${id.replace(/-/g, '').slice(0, 6).toUpperCase()}`,
+    patientNo: overrides.patientNo?.trim() || '',
     fullName: overrides.fullName.trim(),
     age: overrides.age,
     sex: overrides.sex,

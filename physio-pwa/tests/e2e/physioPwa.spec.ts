@@ -141,7 +141,10 @@ test.describe('PhysioRecord PWA — Android Chrome & iOS Safari E2E', () => {
 
     await page.screenshot({ path: path.join(SCRATCH_DIR, `${projectName}_02_detail_dual_options.png`) });
 
-    // 6. Test Clinical Record PDF sheet isolation & Download
+    // 6. Test Clinical Record PDF sheet isolation & Download (Patient No must stay blank, no random ID)
+    await expect(page.locator('[data-testid="detail-patient-name"]')).toBeVisible();
+    await expect(page.locator('text=/PAT-/')).toHaveCount(0);
+
     await recordBtn.click();
     await expect(page.locator('[data-testid="clinical-record-sheet"]')).toBeVisible();
     await expect(page.locator('[data-testid="billing-invoice-sheet"]')).toHaveCount(0);
@@ -155,10 +158,12 @@ test.describe('PhysioRecord PWA — Android Chrome & iOS Safari E2E', () => {
     expect(recordBytes.subarray(0, 5).toString()).toBe('%PDF-');
     await page.click('button[aria-label="Close record sheet"]');
 
-    // 7. Test Billing Invoice PDF sheet isolation, multi-item entry & Download
+    // 7. Test Billing Invoice PDF sheet isolation, manual Patient No entry, multi-item entry & Download
     await billBtn.click();
     await expect(page.locator('[data-testid="billing-invoice-sheet"]')).toBeVisible();
     await expect(page.locator('[data-testid="clinical-record-sheet"]')).toHaveCount(0);
+    await expect(page.locator('#bill-pno')).toHaveValue('');
+    await page.fill('#bill-pno', 'OP-2041');
 
     await page.click('[data-testid="bill-add-item"]');
     await page.fill('#bill-ref-doctor', 'Dr. Parameswaran Nambiar, MS (Ortho)');

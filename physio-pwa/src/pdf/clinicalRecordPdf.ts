@@ -185,7 +185,6 @@ export async function generateClinicalRecordPdf(
   const serifBold = await doc.embedFont(StandardFonts.TimesRomanBold);
 
   const todayStr = formatDateDDMMYYYY(dateEpochMs);
-  const patientNo = patient.patientNo || patient.id.slice(0, 6).toUpperCase();
 
   // ==================== PAGE 1 ====================
   const p1 = doc.addPage([A4_WIDTH, A4_HEIGHT]);
@@ -224,13 +223,6 @@ export async function generateClinicalRecordPdf(
     size: 9.2,
     font: serifRegular,
     color: PDF_INK_BLACK
-  });
-  p1.drawText(patientNo, {
-    x: 486,
-    y: pdfY(68),
-    size: 9.5,
-    font: serifBold,
-    color: PDF_INK_VALUE
   });
   p1.drawText('Date :-', {
     x: 430,

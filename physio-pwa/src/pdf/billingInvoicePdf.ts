@@ -169,8 +169,12 @@ function drawPatientBillMetadata(
   // Row 2: Patient's Number | Date
   page.drawText("Patient's Number", { x: leftLabelX, y: pdfY(y), size: 10, font: sansRegular, color: PDF_INK_BLACK });
   page.drawText(':', { x: leftColonX, y: pdfY(y), size: 10, font: sansRegular, color: PDF_INK_BLACK });
-  const pNoLines = wrapTextLines(draft.patientNo || patient.patientNo, sansBold, 10, leftMaxWidth);
-  const pNoBottomY = drawWrappedLines(page, pNoLines, leftValX, y, lineH, sansBold, 10);
+  const pNoText = draft.patientNo.trim();
+  let pNoBottomY = y;
+  if (pNoText.length > 0) {
+    const pNoLines = wrapTextLines(pNoText, sansBold, 10, leftMaxWidth);
+    pNoBottomY = drawWrappedLines(page, pNoLines, leftValX, y, lineH, sansBold, 10);
+  }
 
   page.drawText('Date', { x: rightLabelX, y: pdfY(y), size: 10, font: sansRegular, color: PDF_INK_BLACK });
   page.drawText(':', { x: rightColonX, y: pdfY(y), size: 10, font: sansRegular, color: PDF_INK_BLACK });

@@ -74,7 +74,6 @@ export const ClinicalRecordSheet: React.FC<ClinicalRecordSheetProps> = ({
           <div className="field-label">Document Summary (A4 Assessment Sheet)</div>
           <div className="field-value" style={{ fontSize: '0.9rem' }}>
             <div><strong>Patient:</strong> {patient.fullName} ({patient.age} yrs, {patient.sex})</div>
-            <div className="tabular"><strong>Patient No.:</strong> {patient.patientNo}</div>
             <div><strong>Condition:</strong> {patient.condition}</div>
             <div><strong>Treatment Plan:</strong> {patient.treatment}</div>
           </div>
@@ -135,7 +134,7 @@ export const BillingInvoiceSheet: React.FC<BillingInvoiceSheetProps> = ({
   onNotify
 }) => {
   const [billDate, setBillDate] = useState(formatDateDDMMYYYY());
-  const [patientNo, setPatientNo] = useState(patient.patientNo);
+  const [patientNo, setPatientNo] = useState('');
   const [refDoctor, setRefDoctor] = useState(patient.refDoctor);
   const [items, setItems] = useState<BillingLineItem[]>([
     {
@@ -182,7 +181,7 @@ export const BillingInvoiceSheet: React.FC<BillingInvoiceSheetProps> = ({
     try {
       const bytes = await generateBillingInvoicePdf(patient, profile, {
         billDate: billDate.trim() || formatDateDDMMYYYY(),
-        patientNo: patientNo.trim() || patient.patientNo,
+        patientNo: patientNo.trim(),
         refDoctor: refDoctor.trim(),
         items
       });
@@ -241,6 +240,7 @@ export const BillingInvoiceSheet: React.FC<BillingInvoiceSheetProps> = ({
               className="input-control tabular"
               value={patientNo}
               onChange={(e) => setPatientNo(e.target.value)}
+              placeholder="Enter patient number"
             />
           </div>
           <div className="form-group">

@@ -59,7 +59,6 @@ export const PatientDetail: React.FC<PatientDetailProps> = ({
             <div className="chip-row">
               <span className="badge tabular">{patient.age} yrs</span>
               <span className="badge">{patient.sex}</span>
-              <span className="badge badge-accent tabular">{patient.patientNo}</span>
             </div>
           </div>
         </div>
